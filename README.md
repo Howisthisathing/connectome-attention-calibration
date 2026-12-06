@@ -52,6 +52,32 @@ Depth sweep (Table IV): ten seeds per depth. The 2-layer row is the main profile
 
 Naming: `A` is the profile-only model ($M_P$) and `B` is the identity-embedding model ($M_{P+I}$). A file with no seed suffix is seed 0.
 
+## Where each number in the paper comes from
+
+`R` is `results/results.json`, `RV` is `results/revision_results.json`, `FA` is `results/fa_length_results.json` and `BM` is `results/brainmap_stats.json`.
+
+| Paper | Result file and key |
+|---|---|
+| Sec. III-A, QC and cohort | `R: qc` (pre-QC counts: `FA: pre_qc`) |
+| Sec. III-B, Fig. 1, Louvain sweep and AMI | `R: louvain_sweep`, `R: partition`, `R: partition_AMI` |
+| Table I, best validation loss | `R: best_val_loss_A`, `R: best_val_loss_B` (parameter counts from `code/model.py`) |
+| Table II, trained vs. untrained, ten controls, tests and CIs | `RV: table3_10ctrl` |
+| Sec. IV-C, Fig. 2, layers and heads | `RV: layer_head` |
+| Table III, leakage-free edge prediction | `RV: edge_prediction.leakage_free` (leaky row: `RV: edge_prediction.leaky`; design: `RV: edge_prediction.design`) |
+| Sec. IV-E, Fig. 3, CVs with CIs and MAD | `RV: cv_bootstrap`; degree range and ~41× ratio: `R: degree_range_profile`, `R: attn_to_loss_cv_ratio` |
+| Sec. IV-E, saliency-map agreement | `RV: saliency_similarity` |
+| Fig. 4, map correlations | `BM` |
+| Table IV, depth | `R: depth` |
+| Sec. IV-G, gradient attribution | `RV: gradient` |
+| Sec. IV-H, own vs. cohort-mean degree | `R: own_vs_cohort` |
+| Sec. IV-H, minimum-degree restriction (ten seeds) | `RV: min_degree_10seeds` |
+| Sec. IV-H, FA and fibre length | `FA: edge_partial` |
+
+Notes:
+- **Table numbering.** The key `table3_10ctrl` is named after an earlier draft's numbering. It is Table II in the final paper.
+- **Untrained controls.** `R: table3` and `R: per_seed["untrained_*"]` still hold the older values from **five** untrained controls (seeds 0–4). The paper uses ten controls, from `RV: table3_10ctrl` and `RV: per_seed_untrained10`. Trained values are the same in both files.
+- **Superseded keys.** `R: min_degree` (seed 0 only) and `R: auc_reconstructed` (an earlier edge-prediction protocol) are not used in the final paper. Use `RV: min_degree_10seeds` and `RV: edge_prediction` instead.
+
 ## Data
 
 The connectomes are **not redistributed** here. To get them:
@@ -87,7 +113,7 @@ python code/make_brainmap_figure.py
 @inproceedings{dumbrepatil2027attention,
   title     = {How Much Does Attention Add Beyond Graph Centrality? Evidence from
                Structural Connectome Transformers},
-  author    = {Dumbre Patil, Sharanya and Chaskar, Uttam},
+  author    = {Dumbre Patil, Sharanya and Chaskar, U. M.},
   booktitle = {CMES 2027},
   year      = {2027}
 }
