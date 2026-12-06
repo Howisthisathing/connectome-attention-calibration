@@ -2,7 +2,7 @@
 
 Code and results for:
 
-> S. Dumbre Patil and U. Chaskar, "How Much Does Attention Add Beyond Graph Centrality? Evidence from Self-Supervised Structural Connectome Transformers," CMES 2027.
+> S. Dumbre Patil and U. M. Chaskar, "How Much Does Attention Add Beyond Graph Centrality? Evidence from Structural Connectome Transformers," CMES 2027.
 
 We train small transformer encoders on HCP structural connectomes (962 subjects, 73 regions) using masked edge reconstruction. We then test whether their attention tells us anything beyond classical graph measures (degree, strength, betweenness, clustering, participation). The tests include:
 - untrained controls;
@@ -22,16 +22,33 @@ code/
   revision_analysis.py     controls and statistics, layers/heads, saliency-map similarity,
                            leakage-free edge prediction, gradient attribution -> results/revision_results.json
   fa_length_analysis.py    pre-QC statistics and FA / fibre-length check     -> results/fa_length_results.json
-  make_figures.py          paper figures -> figures/
+  make_figures.py          paper figures 1-3 -> figures/
+  make_brainmap_figure.py  paper Fig. 4 (strength and attention maps, seeds 0-2)
+                           -> figures/fig4_brainmaps.*, results/brainmap_stats.json
   requirements.txt
 data/
   splits.npz               train/val/test subject indices (seed 42)
   test_idx.npy             test indices
   history_*.npy            training and validation loss per epoch (10 seeds x 2 models)
   model_*.pt               trained weights (seeds 0, 3, 4) and untrained controls
+  history_depth{4,6}_seed{3-9}.npy, model_depth{4,6}_seed{3-9}.pt
+                           depth sweep (Table IV): loss histories and weights for seeds 3-9
 results/                   all numbers reported in the paper
 figures/                   figures used in the paper
 ```
+
+Figure files and the paper:
+
+| Paper | File |
+|---|---|
+| Fig. 1 (Louvain resolution sweep and partition) | `figures/figA_community.*` |
+| Fig. 2 (layer- and head-wise association) | `figures/figC_layers.*` |
+| Fig. 3 (seed stability) | `figures/figB_stability.*` |
+| Fig. 4 (strength and attention maps) | `figures/fig4_brainmaps.*` |
+
+`make_figures.py` also writes some exploratory figures (`fig1`–`fig7`) that are not in the paper.
+
+Depth sweep (Table IV): ten seeds per depth. The 2-layer row is the main profile-only model (`attn_A*`, `history_A*`). For 4 and 6 layers, seeds 0–2 come from the depth cell of the notebook, and their best validation losses are written into `analysis.py` because their loss histories were not saved. Seeds 3–9 were trained with the same settings, and their histories and weights are in `data/`.
 
 Naming: `A` is the profile-only model ($M_P$) and `B` is the identity-embedding model ($M_{P+I}$). A file with no seed suffix is seed 0.
 
@@ -61,6 +78,7 @@ python code/fa_length_analysis.py  # needs data/graphml/
 
 # 3. figures
 python code/make_figures.py
+python code/make_brainmap_figure.py
 ```
 
 ## Citation
@@ -68,7 +86,7 @@ python code/make_figures.py
 ```bibtex
 @inproceedings{dumbrepatil2027attention,
   title     = {How Much Does Attention Add Beyond Graph Centrality? Evidence from
-               Self-Supervised Structural Connectome Transformers},
+               Structural Connectome Transformers},
   author    = {Dumbre Patil, Sharanya and Chaskar, Uttam},
   booktitle = {CMES 2027},
   year      = {2027}

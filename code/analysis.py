@@ -49,10 +49,13 @@ METRICS = ["degree", "strength", "betweenness", "clustering", "participation"]
 GAMMA = 1.5
 LOUVAIN_SEED = 3   # group-mean Louvain seed that yields the published partition
                    # (four bilateral modules + Brain-Stem singleton, sizes 20/16/1/20/16)
-# Depth-sweep validation losses: only printed in the notebook log (histories were not saved)
-DEPTH_VAL_LOSS = {2: [0.4260, 0.4292, 0.4231],
-                  4: [0.3875, 0.3847, 0.3869],
-                  6: [0.3757, 0.3745, 0.3791]}
+# Depth-sweep validation losses for seeds 0-2: only printed in the notebook log (their histories
+# were not saved). Seeds 3-9 (revision) have history_depth{L}_seed{s}.npy files.
+# The 2-layer depth runs ARE the main profile-only runs (attn_depth2_seed0-2 == attn_A seeds 0-2),
+# so depth 2 uses attn_A / history_A for all ten seeds.
+DEPTH_VAL_LOSS_SEEDS012 = {4: [0.3875, 0.3847, 0.3869],
+                           6: [0.3757, 0.3745, 0.3791]}
+DEPTH_SEEDS = range(10)
 
 
 # ------------------------------------------------------------------ helpers
@@ -63,6 +66,12 @@ def fname(prefix, seed):
 def fisher_mean(r):
     r = np.clip(np.asarray(r, float), -0.999999, 0.999999)
     return float(np.tanh(np.nanmean(np.arctanh(r))))
+
+
+def boot_cv(x, n=10000):
+    x = np.asarray(x, float); rng = np.random.default_rng(0)
+    b = [np.std(y) / np.mean(y) * 100 for y in (x[rng.integers(0, len(x), len(x))] for _ in range(n))]
+    return [float(np.percentile(b, 2.5)), float(np.percentile(b, 97.5))]
 
 
 def received_attention(A):
@@ -252,16 +261,28 @@ def main():
     R["strength_cv_pooled_pct"] = float(pooled.std() / pooled.mean() * 100)
     R["attn_to_loss_cv_ratio"] = R["strength_cv_mean_pct"] / R["loss_cv_mean_pct"]
 
-    # ---------------- Table IV depth sweep (seeds 0-2, profile-only)
+    # ---------------- Table IV depth sweep (profile-only, ten seeds per depth)
+    def depth_attn(L, s):
+        return fname("attn_A", s) if L == 2 else f"{D}/attn_depth{L}_seed{s}.npy"
+
+    def depth_loss(L, s):
+        if L == 2:
+            return float(np.load(fname("history_A", s))[:, 1].min())
+        if s in (0, 1, 2):
+            return DEPTH_VAL_LOSS_SEEDS012[L][s]
+        return float(np.load(f"{D}/history_depth{L}_seed{s}.npy")[:, 1].min())
+
     R["depth"] = {}
     for L in (2, 4, 6):
+        seeds = [s for s in DEPTH_SEEDS if os.path.exists(depth_attn(L, s))]
         v = np.array([fisher_mean(per_subject_rho(
-                received_attention(np.load(f"{D}/attn_depth{L}_seed{s}.npy", mmap_mode="r")),
-                topo[:, 1], mask)) for s in range(3)])
-        vl = np.array(DEPTH_VAL_LOSS[L])
+                received_attention(np.load(depth_attn(L, s), mmap_mode="r")),
+                topo[:, 1], mask)) for s in seeds])
+        vl = np.array([depth_loss(L, s) for s in seeds])
         R["depth"][L] = dict(val_loss=[float(vl.mean()), float(vl.std())],
                              rho_strength=[float(v.mean()), float(v.std())],
-                             rho_per_seed=v.tolist(),
+                             rho_per_seed=v.tolist(), seeds=list(seeds), val_loss_per_seed=vl.tolist(),
+                             attn_cv_ci95=boot_cv(v), loss_cv_ci95=boot_cv(vl),
                              attn_cv_pct=float(v.std() / v.mean() * 100),
                              loss_cv_pct=float(vl.std() / vl.mean() * 100))
         R["depth"][L]["ratio"] = R["depth"][L]["attn_cv_pct"] / R["depth"][L]["loss_cv_pct"]
