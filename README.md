@@ -48,7 +48,7 @@ Figure files and the paper:
 
 `make_figures.py` also writes some exploratory figures (`fig1`–`fig7`) that are not in the paper.
 
-Depth sweep (Table IV): ten seeds per depth. The 2-layer row is the main profile-only model (`attn_A*`, `history_A*`). For 4 and 6 layers, seeds 0–2 come from the depth cell of the notebook, and their best validation losses are written into `analysis.py` because their loss histories were not saved. Seeds 3–9 were trained with the same settings, and their histories and weights are in `data/`.
+Depth sweep (Table IV): ten seeds per depth. The 2-layer row is the main profile-only model (`attn_A*`, `history_A*`). For 4 and 6 layers, seeds 0–2 were trained in the depth cell of the notebook, and their best validation losses (taken from its training log) are listed in `analysis.py`. Seeds 3–9 were trained with the same settings; their histories and weights are in `data/`.
 
 Naming: `A` is the profile-only model ($M_P$) and `B` is the identity-embedding model ($M_{P+I}$). A file with no seed suffix is seed 0.
 

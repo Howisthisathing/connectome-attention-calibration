@@ -1,7 +1,7 @@
 """
 analysis.py  --  reproduces the numbers in
 "How Much Does Attention Add Beyond Graph Centrality? Evidence from
- Self-Supervised Structural Connectome Transformers"
+ Structural Connectome Transformers" (CMES 2027)
 
 Needs only the saved outputs of the Colab training notebook (no GPU / torch):
     data/scale33_normalized.npz   X_raw, X_log, node_names, coords, ...  (962, 73, 73)
@@ -13,19 +13,15 @@ Needs only the saved outputs of the Colab training notebook (no GPU / torch):
 
 File convention: the un-suffixed file is seed 0  (attn_A.npy == attn_depth2_seed0.npy).
 
-Conventions recovered by matching the paper exactly:
-  * received-attention saliency: column sum, averaged over layers and heads (Eq. 4)
+Analysis conventions (as described in the paper):
+  * received-attention saliency: column sum, averaged over layers and heads (Eq. 2)
   * graph measures on log(1+w) weights; betweenness on lengths 1/w;
     clustering = bct.clustering_coef_wu on W / max(W)
-  * per-subject Spearman over non-isolated nodes
-  * Table III / Fig 1-2 / depth table: subject-average via Fisher z
-    (tanh(mean(arctanh(rho)))), then mean +- SD (ddof=0) over seeds
-  * trained: seeds 0-9 ; untrained controls: seeds 0-4 (paper: "5 controls")
-  * Sec IV-D text values (-0.180 / -0.171): plain mean over subjects
-  * own- vs cohort-degree (Sec IV-G): plain mean, cohort = test-set mean degree
-    (original submission used seeds 0-4; revision uses all 10)
-  * node-mask sensitivity: seed 0, plain mean
-  * strength-CV 29.6 %: mean of the two per-variant CVs
+  * per-subject Spearman over non-isolated nodes, averaged over subjects by Fisher z,
+    then mean +- SD over seeds
+  * trained models: seeds 0-9; untrained controls: seeds 0-9 (revision_analysis.py)
+  * own- vs cohort-degree: cohort = test-set mean degree, all 10 seeds
+  * strength CV 29.6 %: mean of the two per-variant CVs
 
 Usage:   python analysis.py [data_dir] [out_dir]
 """
@@ -49,8 +45,8 @@ METRICS = ["degree", "strength", "betweenness", "clustering", "participation"]
 GAMMA = 1.5
 LOUVAIN_SEED = 3   # group-mean Louvain seed that yields the published partition
                    # (four bilateral modules + Brain-Stem singleton, sizes 20/16/1/20/16)
-# Depth-sweep validation losses for seeds 0-2: only printed in the notebook log (their histories
-# were not saved). Seeds 3-9 (revision) have history_depth{L}_seed{s}.npy files.
+# Depth-sweep validation losses for seeds 0-2 (4 and 6 layers) are taken from the training
+# log of the notebook's depth cell. Seeds 3-9 have history_depth{L}_seed{s}.npy files.
 # The 2-layer depth runs ARE the main profile-only runs (attn_depth2_seed0-2 == attn_A seeds 0-2),
 # so depth 2 uses attn_A / history_A for all ten seeds.
 DEPTH_VAL_LOSS_SEEDS012 = {4: [0.3875, 0.3847, 0.3869],

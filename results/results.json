@@ -622,35 +622,5 @@
     "1": 0.3940524241389256,
     "5": 0.3264503647642031,
     "10": 0.20134388271698864
-  },
-  "auc_reconstructed": {
-    "profile": {
-      "logistic": {
-        "topology": 0.7685877169504212,
-        "attention": 0.6779214689713987,
-        "topology+attention": 0.7832388588030613,
-        "delta": 0.01465114185264016
-      },
-      "gradient_boosting": {
-        "topology": 0.7853824220563649,
-        "attention": 0.6876812288132318,
-        "topology+attention": 0.8502587102313146,
-        "delta": 0.06487628817494973
-      }
-    },
-    "identity": {
-      "logistic": {
-        "topology": 0.7685877169504212,
-        "attention": 0.5988316814250437,
-        "topology+attention": 0.7696258526768125,
-        "delta": 0.0010381357263913316
-      },
-      "gradient_boosting": {
-        "topology": 0.7853824220563649,
-        "attention": 0.6233092742385817,
-        "topology+attention": 0.796567777016673,
-        "delta": 0.011185354960308147
-      }
-    }
   }
 }
